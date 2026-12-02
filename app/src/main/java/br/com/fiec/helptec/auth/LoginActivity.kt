@@ -4,8 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.Toast
@@ -54,23 +52,6 @@ class LoginActivity : AppCompatActivity() {
             TemaUtil.alternarTema(this)
         }
 
-        val btnLogin = findViewById<Button>(R.id.btnLogin)
-        val etEmail = findViewById<EditText>(R.id.etEmail)
-        val etSenha = findViewById<EditText>(R.id.etSenha)
-        val progressBar = findViewById<ProgressBar>(R.id.progressBar)
-
-        btnLogin?.setOnClickListener {
-            val email = etEmail?.text?.toString()?.trim().orEmpty()
-            val senha = etSenha?.text?.toString()?.trim().orEmpty()
-
-            if (email.isEmpty() || senha.isEmpty()) {
-                Toast.makeText(this, "Preencha todos os campos", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            executarLoginApi(email, senha, btnLogin, progressBar)
-        }
-
         val webClientId = "766257049899-aot666ceg3076370g72t3tsfemha06gb.apps.googleusercontent.com"
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(webClientId)
@@ -82,38 +63,6 @@ class LoginActivity : AppCompatActivity() {
         val btnLoginGoogle = findViewById<SignInButton>(R.id.btnLoginGoogle)
         btnLoginGoogle?.setOnClickListener {
             signInGoogle()
-        }
-    }
-
-    private fun executarLoginApi(
-        email: String,
-        senha: String,
-        btnLogin: Button,
-        progressBar: ProgressBar?
-    ) {
-        progressBar?.visibility = View.VISIBLE
-        btnLogin.isEnabled = false
-
-        lifecycleScope.launch {
-            val result = repository.login(email, senha)
-
-            progressBar?.visibility = View.GONE
-            btnLogin.isEnabled = true
-
-            if (result.isSuccess) {
-                val token = result.getOrNull()
-
-                if (!token.isNullOrEmpty()) {
-                    tokenManager.saveToken(token)
-                    Toast.makeText(this@LoginActivity, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show()
-                    irParaMain()
-                } else {
-                    Toast.makeText(this@LoginActivity, "Erro: Token JWT não retornado pelo servidor", Toast.LENGTH_LONG).show()
-                }
-            } else {
-                val error = result.exceptionOrNull()
-                Toast.makeText(this@LoginActivity, "Erro: ${error?.message}", Toast.LENGTH_LONG).show()
-            }
         }
     }
 
